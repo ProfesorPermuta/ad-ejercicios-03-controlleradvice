@@ -23,10 +23,12 @@ Una API de productos. El servicio lanza excepciones propias y **el controlador n
 |---|---|
 | `GET /api/products/{id}` | `ProductNotFoundException` si el id no existe (existen el 1 y el 2) |
 | `POST /api/products/{id}/buy?units=N` | `OutOfStockException` si `units` supera el stock |
-| `POST /api/products` | Falla la validación del `ProductDTO` |
+| `POST /api/products` | Falla la validación del `ProductRequest` |
 | `GET /api/products/boom` | Lanza un `IllegalStateException` inesperado |
 
-Todas las respuestas de error, salvo la del Ejercicio 3, usan el `ErrorResponse` estándar:
+La entidad `Product` no se expone: la API recibe un `ProductRequest` y devuelve un `ProductResponse`.
+
+Todas las respuestas de error usan el `ErrorResponse` estándar:
 
 ```json
 {
@@ -38,7 +40,7 @@ Todas las respuestas de error, salvo la del Ejercicio 3, usan el `ErrorResponse`
 }
 ```
 
-El método privado `build(status, message, request)` ya construye ese objeto: úsalo.
+El método privado `build(status, message, request)` ya construye ese objeto: úsalo. El código de estado de la respuesta se indica con `@ResponseStatus` en cada handler.
 
 ---
 
@@ -56,20 +58,27 @@ Crea el handler de `OutOfStockException`. Debe responder `409 Conflict` con el `
 
 ---
 
-## Ejercicio 3: errores de validación → 400 con `{campo: mensaje}`
+## Ejercicio 3: errores de validación → 400 con los mensajes por campo
 
-`POST /api/products` valida el `ProductDTO` con `@Valid`. Crea un handler de `MethodArgumentNotValidException` que responda `400` con un mapa campo→mensaje, **sin** usar `ErrorResponse`:
+`POST /api/products` valida el `ProductRequest` con `@Valid`. Crea un handler de `MethodArgumentNotValidException` que responda `400` con el `ErrorResponse`, con `message` `Error de validación` y los mensajes por campo en `errors`:
 
 ```json
 {
-  "name": "El nombre es obligatorio",
-  "price": "El precio debe ser positivo"
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Error de validación",
+  "path": "/api/products",
+  "timestamp": "2026-12-15T10:30:00",
+  "errors": {
+    "name": "El nombre es obligatorio",
+    "price": "El precio debe ser positivo"
+  }
 }
 ```
 
 Solo deben aparecer los campos que fallan.
 
-Pistas: `ex.getBindingResult().getFieldErrors()`, `ResponseEntity.badRequest().body(map)`.
+Pistas: `ex.getBindingResult().getFieldErrors()`, el constructor de `ErrorResponse` con 6 argumentos (el último es `errors`), y pon `@ResponseStatus(HttpStatus.BAD_REQUEST)` en el handler.
 
 ---
 

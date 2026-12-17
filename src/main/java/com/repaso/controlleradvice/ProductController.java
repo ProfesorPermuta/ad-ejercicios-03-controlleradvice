@@ -3,7 +3,6 @@ package com.repaso.controlleradvice;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
@@ -20,8 +19,8 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public Product get(@PathVariable Long id) {
-        return service.findById(id);
+    public ProductResponse get(@PathVariable Long id) {
+        return ProductResponse.from(service.findById(id));
     }
 
     @PostMapping("/{id}/buy")
@@ -31,8 +30,9 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductDTO> create(@Valid @RequestBody ProductDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductResponse create(@Valid @RequestBody ProductRequest request) {
+        return ProductResponse.from(service.create(request));
     }
 
     // Provoca un error inesperado

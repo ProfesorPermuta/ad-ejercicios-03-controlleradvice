@@ -8,7 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-@DisplayName("Ejercicio 3: errores de validación -> 400 con {campo: mensaje}")
+@DisplayName("Ejercicio 3: errores de validación -> 400 con ErrorResponse")
 class Ejercicio3Test extends BaseWebTest {
 
     @Test
@@ -25,8 +25,8 @@ class Ejercicio3Test extends BaseWebTest {
         mvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\",\"price\":-5}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.name").value("El nombre es obligatorio"))
-                .andExpect(jsonPath("$.price").value("El precio debe ser positivo"));
+                .andExpect(jsonPath("$.errors.name").value("El nombre es obligatorio"))
+                .andExpect(jsonPath("$.errors.price").value("El precio debe ser positivo"));
     }
 
     @Test
@@ -35,7 +35,7 @@ class Ejercicio3Test extends BaseWebTest {
         mvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Monitor\",\"price\":0}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.price").isNotEmpty())
-                .andExpect(jsonPath("$.name").doesNotExist());
+                .andExpect(jsonPath("$.errors.price").isNotEmpty())
+                .andExpect(jsonPath("$.errors.name").doesNotExist());
     }
 }
